@@ -1,0 +1,29 @@
+from __future__ import annotations
+
+from functools import lru_cache
+from typing import Optional
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    app_name: str = Field(
+        default="Gemini RAG Knowledge Assistant",
+        validation_alias="APP_NAME",
+    )
+    environment: str = Field(default="development", validation_alias="ENVIRONMENT")
+    gemini_api_key: Optional[str] = Field(default=None, validation_alias="GEMINI_API_KEY")
+    vector_db_path: str = Field(default="./data/chroma", validation_alias="VECTOR_DB_PATH")
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        populate_by_name=True,
+    )
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
