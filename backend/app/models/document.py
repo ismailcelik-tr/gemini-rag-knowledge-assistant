@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 class DocumentStatus(str, Enum):
     ACCEPTED = "accepted"
+    EXTRACTED = "extracted"
     INDEXED = "indexed"
     FAILED = "failed"
 

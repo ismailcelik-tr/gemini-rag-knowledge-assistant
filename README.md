@@ -103,7 +103,7 @@ Expected response:
 POST /documents/upload
 ```
 
-Accepts multipart form data with a `file` field. PDF, TXT, MD, and Markdown files are accepted. The route is currently scaffolded and returns an `accepted` status until indexing is implemented.
+Accepts multipart form data with a `file` field. PDF, TXT, MD, and Markdown files are accepted. The backend extracts text, creates initial text chunks, and returns an `extracted` status until vector indexing is connected.
 
 ### Ask Question
 
@@ -131,4 +131,3 @@ The backend includes a Dockerfile designed for containerized local runs and futu
 ## CV Description After MVP
 
 Gemini RAG Knowledge Assistant - Built a Retrieval-Augmented Generation assistant using Gemini API, FastAPI, ChromaDB, and Docker. Implemented document ingestion, chunking, vector-based semantic search, and citation-aware AI responses. Designed the project with a Cloud Run-ready architecture for production deployment.
-
