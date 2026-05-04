@@ -108,7 +108,7 @@ Expected response:
 POST /documents/upload
 ```
 
-Accepts multipart form data with a `file` field. PDF, TXT, MD, and Markdown files are accepted. The backend extracts text, creates initial text chunks, and returns an `extracted` status until vector indexing is connected.
+Accepts multipart form data with a `file` field. PDF, TXT, MD, and Markdown files are accepted. The backend extracts text, chunks the document, generates Gemini embeddings, stores the chunks in ChromaDB, and returns an `indexed` status. A valid `GEMINI_API_KEY` is required for live indexing.
 
 ### Ask Question
 
