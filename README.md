@@ -79,6 +79,7 @@ GEMINI_EMBEDDING_MODEL=gemini-embedding-001
 APP_NAME=Gemini RAG Knowledge Assistant
 ENVIRONMENT=development
 VECTOR_DB_PATH=./data/chroma
+VECTOR_COLLECTION_NAME=knowledge_chunks
 ```
 
 Never commit real API keys or local secrets.

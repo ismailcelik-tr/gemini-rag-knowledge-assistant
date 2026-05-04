@@ -19,6 +19,10 @@ class Settings(BaseSettings):
         validation_alias="GEMINI_EMBEDDING_MODEL",
     )
     vector_db_path: str = Field(default="./data/chroma", validation_alias="VECTOR_DB_PATH")
+    vector_collection_name: str = Field(
+        default="knowledge_chunks",
+        validation_alias="VECTOR_COLLECTION_NAME",
+    )
 
     model_config = SettingsConfigDict(
         env_file=".env",
