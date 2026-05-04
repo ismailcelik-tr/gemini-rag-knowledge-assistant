@@ -17,7 +17,7 @@ A production-oriented Retrieval-Augmented Generation assistant built with Gemini
 ## Tech Stack
 
 - Backend: Python, FastAPI
-- AI: Gemini API
+- AI: Gemini API with the current `google-genai` Python SDK
 - Vector database: ChromaDB for the MVP
 - Future production option: PostgreSQL with pgvector
 - Deployment: Docker, Google Cloud Run
@@ -44,6 +44,8 @@ Initial implementation focuses on the FastAPI backend structure. The document in
 ## Getting Started
 
 ### Backend Setup
+
+Python 3.11 is recommended. The Docker image uses Python 3.11.
 
 ```bash
 cd backend
@@ -73,6 +75,7 @@ Create `backend/.env` from `backend/.env.example`.
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_EMBEDDING_MODEL=gemini-embedding-001
 APP_NAME=Gemini RAG Knowledge Assistant
 ENVIRONMENT=development
 VECTOR_DB_PATH=./data/chroma

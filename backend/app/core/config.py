@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     )
     environment: str = Field(default="development", validation_alias="ENVIRONMENT")
     gemini_api_key: Optional[str] = Field(default=None, validation_alias="GEMINI_API_KEY")
+    gemini_embedding_model: str = Field(
+        default="gemini-embedding-001",
+        validation_alias="GEMINI_EMBEDDING_MODEL",
+    )
     vector_db_path: str = Field(default="./data/chroma", validation_alias="VECTOR_DB_PATH")
 
     model_config = SettingsConfigDict(

@@ -5,8 +5,7 @@ pydantic
 pydantic-settings
 python-multipart
 chromadb
-google-generativeai
+google-genai
 pypdf
 pytest
 httpx
-
