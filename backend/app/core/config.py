@@ -18,6 +18,10 @@ class Settings(BaseSettings):
         default="gemini-embedding-001",
         validation_alias="GEMINI_EMBEDDING_MODEL",
     )
+    gemini_generation_model: str = Field(
+        default="gemini-2.5-flash",
+        validation_alias="GEMINI_GENERATION_MODEL",
+    )
     vector_db_path: str = Field(default="./data/chroma", validation_alias="VECTOR_DB_PATH")
     vector_collection_name: str = Field(
         default="knowledge_chunks",

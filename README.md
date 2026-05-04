@@ -76,6 +76,7 @@ Create `backend/.env` from `backend/.env.example`.
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_EMBEDDING_MODEL=gemini-embedding-001
+GEMINI_GENERATION_MODEL=gemini-2.5-flash
 APP_NAME=Gemini RAG Knowledge Assistant
 ENVIRONMENT=development
 VECTOR_DB_PATH=./data/chroma
@@ -115,7 +116,7 @@ Accepts multipart form data with a `file` field. PDF, TXT, MD, and Markdown file
 POST /chat/ask
 ```
 
-Accepts a JSON body with a `question` field. The route is currently scaffolded and will be connected to retrieval and Gemini answer generation in the RAG implementation phase.
+Accepts a JSON body with a `question` field. The backend embeds the question, retrieves relevant chunks from ChromaDB, and uses Gemini to generate a grounded answer with source references. A valid `GEMINI_API_KEY` is required for live embedding and answer generation.
 
 ## Deployment
 
