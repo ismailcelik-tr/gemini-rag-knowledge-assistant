@@ -9,6 +9,8 @@ services:
       APP_NAME: Gemini RAG Knowledge Assistant
       ENVIRONMENT: development
       GEMINI_EMBEDDING_MODEL: gemini-embedding-001
+      GEMINI_EMBEDDING_BATCH_SIZE: "50"
+      GEMINI_EMBEDDING_BATCH_DELAY_SECONDS: "0"
       GEMINI_GENERATION_MODEL: gemini-2.5-flash
       VECTOR_DB_PATH: ./data/chroma
       VECTOR_COLLECTION_NAME: knowledge_chunks

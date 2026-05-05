@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from uuid import uuid4
 
+from app.core.config import get_settings
 from app.models.document import DocumentStatus, DocumentUploadResponse
 from app.services.chunker import TextChunk, TextChunker
 from app.services.document_loader import DocumentLoader, DocumentLoaderError
@@ -32,8 +33,12 @@ class DocumentIngestionService:
         document_loader: DocumentLoader | None = None,
         chunker: TextChunker | None = None,
     ) -> None:
+        settings = get_settings()
         self.document_loader = document_loader or DocumentLoader()
-        self.chunker = chunker or TextChunker()
+        self.chunker = chunker or TextChunker(
+            chunk_size=settings.chunk_size,
+            chunk_overlap=settings.chunk_overlap,
+        )
 
     def ingest(self, filename: str, file_content: bytes) -> DocumentUploadResponse:
         document = self.prepare_document(filename=filename, file_content=file_content)

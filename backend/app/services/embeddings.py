@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Any, Optional
 
 from app.core.config import get_settings
@@ -17,12 +18,20 @@ class EmbeddingService:
         model_name: Optional[str] = None,
         client: Optional[Any] = None,
         task_type: str = "SEMANTIC_SIMILARITY",
+        batch_size: Optional[int] = None,
+        batch_delay_seconds: Optional[float] = None,
     ) -> None:
         settings = get_settings()
-        self.api_key = api_key or settings.gemini_api_key
+        self.api_key = settings.gemini_api_key if api_key is None else api_key
         self.model_name = model_name or settings.gemini_embedding_model
         self.client = client
         self.task_type = task_type
+        self.batch_size = batch_size or settings.gemini_embedding_batch_size
+        self.batch_delay_seconds = (
+            settings.gemini_embedding_batch_delay_seconds
+            if batch_delay_seconds is None
+            else batch_delay_seconds
+        )
 
     async def embed_texts(self, texts: list[str]) -> list[list[float]]:
         normalized_texts = [text.strip() for text in texts if text.strip()]
@@ -40,7 +49,20 @@ class EmbeddingService:
 
     def _embed_texts_sync(self, texts: list[str]) -> list[list[float]]:
         client = self.client or self._build_client()
+        vectors: list[list[float]] = []
 
+        batches = self._batch_texts(texts)
+        for index, batch in enumerate(batches):
+            vectors.extend(self._embed_batch(client=client, texts=batch))
+            if self.batch_delay_seconds > 0 and index < len(batches) - 1:
+                time.sleep(self.batch_delay_seconds)
+
+        if len(vectors) != len(texts):
+            raise EmbeddingServiceError("Gemini embedding response count did not match input count.")
+
+        return vectors
+
+    def _embed_batch(self, client: Any, texts: list[str]) -> list[list[float]]:
         try:
             from google.genai import types
 
@@ -61,6 +83,12 @@ class EmbeddingService:
             raise EmbeddingServiceError("Gemini embedding response count did not match input count.")
 
         return vectors
+
+    def _batch_texts(self, texts: list[str]) -> list[list[str]]:
+        return [
+            texts[index : index + self.batch_size]
+            for index in range(0, len(texts), self.batch_size)
+        ]
 
     def _build_client(self) -> Any:
         if not self.api_key:

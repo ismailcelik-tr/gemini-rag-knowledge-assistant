@@ -18,6 +18,17 @@ class Settings(BaseSettings):
         default="gemini-embedding-001",
         validation_alias="GEMINI_EMBEDDING_MODEL",
     )
+    gemini_embedding_batch_size: int = Field(
+        default=50,
+        validation_alias="GEMINI_EMBEDDING_BATCH_SIZE",
+        ge=1,
+        le=100,
+    )
+    gemini_embedding_batch_delay_seconds: float = Field(
+        default=0,
+        validation_alias="GEMINI_EMBEDDING_BATCH_DELAY_SECONDS",
+        ge=0,
+    )
     gemini_generation_model: str = Field(
         default="gemini-2.5-flash",
         validation_alias="GEMINI_GENERATION_MODEL",
@@ -27,6 +38,8 @@ class Settings(BaseSettings):
         default="knowledge_chunks",
         validation_alias="VECTOR_COLLECTION_NAME",
     )
+    chunk_size: int = Field(default=16_000, validation_alias="CHUNK_SIZE", ge=1)
+    chunk_overlap: int = Field(default=1_600, validation_alias="CHUNK_OVERLAP", ge=0)
 
     model_config = SettingsConfigDict(
         env_file=".env",

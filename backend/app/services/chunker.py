@@ -13,7 +13,7 @@ class TextChunk:
 
 
 class TextChunker:
-    def __init__(self, chunk_size: int = 1_000, chunk_overlap: int = 150) -> None:
+    def __init__(self, chunk_size: int = 16_000, chunk_overlap: int = 1_600) -> None:
         if chunk_size <= 0:
             raise ValueError("chunk_size must be greater than zero.")
         if chunk_overlap < 0:
