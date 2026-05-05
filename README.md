@@ -22,6 +22,10 @@ A production-oriented Retrieval-Augmented Generation assistant built with Gemini
 - Future production option: PostgreSQL with pgvector
 - Deployment: Docker, Google Cloud Run
 - Documentation: README and future architecture, API, and deployment docs
+  - Architecture: `docs/architecture.md`
+  - API: `docs/api.md`
+  - Deployment: `docs/deployment.md`
+  - Local resume guide: `docs/local-resume.md`
 
 ## Architecture
 
@@ -69,6 +73,22 @@ docker build -t gemini-rag-knowledge-assistant-backend .
 docker run --env-file .env -p 8000:8000 gemini-rag-knowledge-assistant-backend
 ```
 
+From the repository root:
+
+```bash
+docker compose up --build
+```
+
+### Resume After Restart
+
+```bash
+cd /Users/ismailcelik/Desktop/gemini-rag-knowledge-assistant/backend
+source .venv/bin/activate
+uvicorn app.main:app --reload
+```
+
+See `docs/local-resume.md` for the full restart checklist.
+
 ## Environment Variables
 
 Create `backend/.env` from `backend/.env.example`.
@@ -86,6 +106,8 @@ VECTOR_COLLECTION_NAME=knowledge_chunks
 Never commit real API keys or local secrets.
 
 ## API Documentation
+
+Detailed API notes live in `docs/api.md`.
 
 ### Health Check
 
@@ -120,7 +142,7 @@ Accepts a JSON body with a `question` field. The backend embeds the question, re
 
 ## Deployment
 
-The backend includes a Dockerfile designed for containerized local runs and future Google Cloud Run deployment. Cloud Run service configuration, secret management, and deployment commands will be documented after the backend MVP is complete.
+The backend includes a Dockerfile and Docker Compose setup designed for containerized local runs and future Google Cloud Run deployment. See `docs/deployment.md`.
 
 ## Roadmap
 

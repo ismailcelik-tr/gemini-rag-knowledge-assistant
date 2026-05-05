@@ -1,0 +1,19 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      APP_NAME: Gemini RAG Knowledge Assistant
+      ENVIRONMENT: development
+      GEMINI_EMBEDDING_MODEL: gemini-embedding-001
+      GEMINI_GENERATION_MODEL: gemini-2.5-flash
+      VECTOR_DB_PATH: ./data/chroma
+      VECTOR_COLLECTION_NAME: knowledge_chunks
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/data:/app/data
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000

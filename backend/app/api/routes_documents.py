@@ -29,8 +29,8 @@ def get_document_indexing_service() -> DocumentIndexingService:
     status_code=status.HTTP_202_ACCEPTED,
 )
 async def upload_document(
+    indexing_service: Annotated[DocumentIndexingService, Depends(get_document_indexing_service)],
     file: UploadFile = File(...),
-    indexing_service: Annotated[DocumentIndexingService, Depends(get_document_indexing_service)] = None,
 ) -> DocumentUploadResponse:
     filename = sanitize_filename(file.filename)
 
