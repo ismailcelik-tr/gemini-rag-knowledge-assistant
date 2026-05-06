@@ -3,6 +3,8 @@ from __future__ import annotations
 import asyncio
 from typing import Any, Optional
 
+from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception
+
 from app.core.config import get_settings
 from app.models.chat import AskResponse, SourceReference
 from app.services.embeddings import EmbeddingService, EmbeddingServiceError
@@ -31,6 +33,14 @@ class GeminiAnswerGenerator:
 
         return await asyncio.to_thread(self._generate_answer_sync, question, sources)
 
+    @retry(
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=1, min=2, max=10),
+        retry=retry_if_exception(
+            lambda e: "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e.args) or "Resource has been exhausted" in str(e)
+        ),
+        reraise=True,
+    )
     def _generate_answer_sync(self, question: str, sources: list[SourceReference]) -> str:
         client = self.client or self._build_client()
         prompt = self._build_prompt(question=question, sources=sources)
@@ -45,7 +55,7 @@ class GeminiAnswerGenerator:
                     system_instruction=(
                         "You are a concise knowledge assistant. Answer only from the provided "
                         "context. If the context is insufficient, say that clearly. Include source "
-                        "chunk ids when they support the answer."
+                        "citations (e.g., 'according to document.pdf, page 5') when they support the answer."
                     ),
                     temperature=0.2,
                 ),
@@ -71,21 +81,25 @@ class GeminiAnswerGenerator:
             raise RAGServiceError("Could not initialize Gemini client.") from exc
 
     def _build_prompt(self, question: str, sources: list[SourceReference]) -> str:
-        context = "\n\n".join(
-            (
-                f"Source {index + 1}\n"
-                f"document_id: {source.document_id}\n"
-                f"chunk_id: {source.chunk_id}\n"
-                f"content: {source.content_preview}"
-            )
-            for index, source in enumerate(sources)
-        )
+        context_parts = []
+        for index, source in enumerate(sources):
+            parts = [f"Source {index + 1}"]
+            if source.filename:
+                parts.append(f"filename: {source.filename}")
+            if source.page_number:
+                parts.append(f"page: {source.page_number}")
+            parts.append(f"document_id: {source.document_id}")
+            parts.append(f"chunk_id: {source.chunk_id}")
+            parts.append(f"content: {source.content_preview}")
+            context_parts.append("\n".join(parts))
+
+        context = "\n\n".join(context_parts)
 
         return (
             "Use the following retrieved context to answer the user question.\n\n"
             f"Question:\n{question}\n\n"
             f"Retrieved context:\n{context}\n\n"
-            "Answer with a short, helpful response and cite relevant chunk ids."
+            "Answer with a short, helpful response and cite relevant filenames and page numbers."
         )
 
 

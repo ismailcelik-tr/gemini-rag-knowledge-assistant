@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -21,6 +23,8 @@ class SourceReference(BaseModel):
     document_id: str
     chunk_id: str
     content_preview: str
+    filename: Optional[str] = None
+    page_number: Optional[int] = None
 
 
 class AskResponse(BaseModel):

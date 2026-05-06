@@ -23,8 +23,8 @@ Then open:
 
 - Health: `http://127.0.0.1:8000/health`
 - Swagger: `http://127.0.0.1:8000/docs`
-
-If `.env` does not exist yet:
+  1
+  If `.env` does not exist yet:
 
 ```bash
 cp .env.example .env
@@ -46,4 +46,3 @@ cd /Users/ismailcelik/Desktop/gemini-rag-knowledge-assistant/backend
 - Add API and deployment documentation as the backend stabilizes.
 - Add Cloud Run deployment steps after Docker support is verified.
 - Keep frontend work for a later phase.
-

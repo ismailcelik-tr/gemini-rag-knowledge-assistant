@@ -54,25 +54,34 @@ class DocumentIngestionService:
         document_id = f"doc_{uuid4().hex[:12]}"
 
         try:
-            extracted_text = self.document_loader.extract_text_from_bytes(
+            extracted_doc = self.document_loader.extract_text_from_bytes(
                 filename=filename,
                 file_content=file_content,
             )
         except DocumentLoaderError as exc:
             raise DocumentIngestionError(str(exc)) from exc
 
-        if not extracted_text:
-            raise DocumentIngestionError("No readable text could be extracted from the document.")
+        all_chunks: list[TextChunk] = []
+        for page in extracted_doc.pages:
+            if not page.content.strip():
+                continue
 
-        chunks = self.chunker.split(document_id=document_id, text=extracted_text)
-        if not chunks:
-            raise DocumentIngestionError("Document text could not be split into chunks.")
+            chunks = self.chunker.split(
+                document_id=document_id,
+                text=page.content,
+                filename=filename,
+                page_number=page.page_number,
+            )
+            all_chunks.extend(chunks)
+
+        if not all_chunks:
+            raise DocumentIngestionError("No readable text could be extracted from the document.")
 
         return IngestedDocument(
             document_id=document_id,
             filename=filename,
-            text=extracted_text,
-            chunks=chunks,
+            text=extracted_doc.full_text,
+            chunks=all_chunks,
         )
 
 

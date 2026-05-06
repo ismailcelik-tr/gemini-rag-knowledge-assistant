@@ -14,6 +14,8 @@ class FakeRAGService:
                     document_id="doc_1",
                     chunk_id="chunk_1",
                     content_preview="Relevant source text.",
+                    filename="test.pdf",
+                    page_number=1,
                 )
             ],
         )

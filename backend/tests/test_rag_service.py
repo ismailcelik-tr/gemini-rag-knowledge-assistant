@@ -16,6 +16,8 @@ class FakeVectorStore:
                 document_id="doc_1",
                 chunk_id="chunk_1",
                 content_preview="Gemini is used to generate grounded answers.",
+                filename="manual.pdf",
+                page_number=5,
             )
         ]
 

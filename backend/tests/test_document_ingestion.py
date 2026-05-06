@@ -9,13 +9,13 @@ from app.utils.file_utils import sanitize_filename
 def test_document_loader_extracts_markdown_text() -> None:
     loader = DocumentLoader()
 
-    text = loader.extract_text_from_bytes(
+    extracted_doc = loader.extract_text_from_bytes(
         filename="notes.md",
         file_content=b"# Gemini RAG\n\nThis document explains retrieval.",
     )
 
-    assert "Gemini RAG" in text
-    assert "retrieval" in text
+    assert "Gemini RAG" in extracted_doc.full_text
+    assert "retrieval" in extracted_doc.full_text
 
 
 def test_document_loader_rejects_empty_file() -> None:

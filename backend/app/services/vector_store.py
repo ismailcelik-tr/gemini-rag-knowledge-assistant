@@ -52,6 +52,8 @@ class VectorStore:
                     "document_id": chunk.document_id,
                     "chunk_id": chunk.chunk_id,
                     "chunk_index": chunk.index,
+                    "filename": chunk.filename or "",
+                    "page_number": chunk.page_number if chunk.page_number is not None else -1,
                 }
                 for chunk in chunks
             ],
@@ -82,6 +84,8 @@ class VectorStore:
                     document_id=str(metadata.get("document_id", "")),
                     chunk_id=str(metadata.get("chunk_id", chunk_id)),
                     content_preview=self._preview(content),
+                    filename=metadata.get("filename"),
+                    page_number=metadata.get("page_number") if metadata.get("page_number") != -1 else None,
                 )
             )
 

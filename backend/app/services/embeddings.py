@@ -4,6 +4,8 @@ import asyncio
 import time
 from typing import Any, Optional
 
+from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception
+
 from app.core.config import get_settings
 
 
@@ -62,6 +64,14 @@ class EmbeddingService:
 
         return vectors
 
+    @retry(
+        stop=stop_after_attempt(5),
+        wait=wait_exponential(multiplier=1, min=2, max=10),
+        retry=retry_if_exception(
+            lambda e: "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e.args) or "Resource has been exhausted" in str(e)
+        ),
+        reraise=True,
+    )
     def _embed_batch(self, client: Any, texts: list[str]) -> list[list[float]]:
         try:
             from google.genai import types

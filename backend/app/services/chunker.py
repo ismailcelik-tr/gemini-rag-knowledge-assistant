@@ -4,12 +4,17 @@ from dataclasses import dataclass
 from uuid import uuid4
 
 
+from typing import Optional
+
+
 @dataclass(frozen=True)
 class TextChunk:
     chunk_id: str
     document_id: str
     content: str
     index: int
+    filename: Optional[str] = None
+    page_number: Optional[int] = None
 
 
 class TextChunker:
@@ -24,7 +29,13 @@ class TextChunker:
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
 
-    def split(self, document_id: str, text: str) -> list[TextChunk]:
+    def split(
+        self,
+        document_id: str,
+        text: str,
+        filename: Optional[str] = None,
+        page_number: Optional[int] = None,
+    ) -> list[TextChunk]:
         normalized_text = " ".join(text.split())
         if not normalized_text:
             return []
@@ -44,6 +55,8 @@ class TextChunker:
                         document_id=document_id,
                         content=content,
                         index=index,
+                        filename=filename,
+                        page_number=page_number,
                     )
                 )
                 index += 1

@@ -35,6 +35,8 @@ def test_vector_store_adds_and_retrieves_chunks(tmp_path) -> None:
             document_id="doc_1",
             chunk_id="chunk_ai",
             content_preview="Gemini helps developers build AI applications.",
+            filename="",
+            page_number=None,
         )
     ]
 
