@@ -19,7 +19,7 @@ class Settings(BaseSettings):
         validation_alias="GEMINI_EMBEDDING_MODEL",
     )
     gemini_embedding_batch_size: int = Field(
-        default=50,
+        default=100,
         validation_alias="GEMINI_EMBEDDING_BATCH_SIZE",
         ge=1,
         le=100,
@@ -38,8 +38,8 @@ class Settings(BaseSettings):
         default="knowledge_chunks",
         validation_alias="VECTOR_COLLECTION_NAME",
     )
-    chunk_size: int = Field(default=16_000, validation_alias="CHUNK_SIZE", ge=1)
-    chunk_overlap: int = Field(default=1_600, validation_alias="CHUNK_OVERLAP", ge=0)
+    chunk_size: int = Field(default=1000, validation_alias="CHUNK_SIZE", ge=1)
+    chunk_overlap: int = Field(default=100, validation_alias="CHUNK_OVERLAP", ge=0)
 
     model_config = SettingsConfigDict(
         env_file=".env",

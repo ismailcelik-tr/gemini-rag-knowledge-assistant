@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 from typing import Any, Optional
 
@@ -11,6 +12,9 @@ from app.core.config import get_settings
 
 class EmbeddingServiceError(RuntimeError):
     pass
+
+
+logger = logging.getLogger(__name__)
 
 
 class EmbeddingService:
@@ -40,7 +44,32 @@ class EmbeddingService:
         if not normalized_texts:
             return []
 
-        return await asyncio.to_thread(self._embed_texts_sync, normalized_texts)
+        client = self.client or self._build_client()
+        batches = self._batch_texts(normalized_texts)
+        semaphore = asyncio.Semaphore(1)  # Process one batch at a time for quota safety
+
+        async def _embed_with_semaphore(batch: list[str], index: int) -> list[list[float]]:
+            async with semaphore:
+                try:
+                    # If delay is configured, wait here (though usually not needed with semaphore)
+                    if self.batch_delay_seconds > 0 and index > 0:
+                        await asyncio.sleep(self.batch_delay_seconds)
+
+                    return await asyncio.to_thread(self._embed_batch, client, batch)
+                except Exception as exc:
+                    logger.error(f"Failed to embed batch {index + 1}/{len(batches)}: {str(exc)}")
+                    raise EmbeddingServiceError(f"Gemini embedding request failed: {str(exc)}") from exc
+
+        tasks = [_embed_with_semaphore(batch, i) for i, batch in enumerate(batches)]
+        results = await asyncio.gather(*tasks)
+
+        # Flatten results
+        vectors = [v for batch_result in results for v in batch_result]
+
+        if len(vectors) != len(normalized_texts):
+            raise EmbeddingServiceError("Gemini embedding response count did not match input count.")
+
+        return vectors
 
     async def embed_query(self, query: str) -> list[float]:
         embeddings = await self.embed_texts([query])
@@ -49,40 +78,23 @@ class EmbeddingService:
 
         return embeddings[0]
 
-    def _embed_texts_sync(self, texts: list[str]) -> list[list[float]]:
-        client = self.client or self._build_client()
-        vectors: list[list[float]] = []
-
-        batches = self._batch_texts(texts)
-        for index, batch in enumerate(batches):
-            vectors.extend(self._embed_batch(client=client, texts=batch))
-            if self.batch_delay_seconds > 0 and index < len(batches) - 1:
-                time.sleep(self.batch_delay_seconds)
-
-        if len(vectors) != len(texts):
-            raise EmbeddingServiceError("Gemini embedding response count did not match input count.")
-
-        return vectors
 
     @retry(
-        stop=stop_after_attempt(5),
-        wait=wait_exponential(multiplier=1, min=2, max=10),
+        stop=stop_after_attempt(10),
+        wait=wait_exponential(multiplier=2, min=4, max=60),
         retry=retry_if_exception(
-            lambda e: "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e.args) or "Resource has been exhausted" in str(e)
+            lambda e: "429" in str(e) or "RESOURCE_EXHAUSTED" in str(getattr(e, 'args', [])) or "Resource has been exhausted" in str(e)
         ),
         reraise=True,
     )
     def _embed_batch(self, client: Any, texts: list[str]) -> list[list[float]]:
-        try:
-            from google.genai import types
+        from google.genai import types
 
-            response = client.models.embed_content(
-                model=self.model_name,
-                contents=texts,
-                config=types.EmbedContentConfig(task_type=self.task_type),
-            )
-        except Exception as exc:
-            raise EmbeddingServiceError("Gemini embedding request failed.") from exc
+        response = client.models.embed_content(
+            model=self.model_name,
+            contents=texts,
+            config=types.EmbedContentConfig(task_type=self.task_type),
+        )
 
         embeddings = getattr(response, "embeddings", None)
         if embeddings is None:

@@ -16,9 +16,10 @@ app = FastAPI(
     version="0.1.0",
 )
 
+from fastapi.staticfiles import StaticFiles
+
 app.include_router(documents_router)
 app.include_router(chat_router)
-
 
 @app.get("/health", tags=["health"])
 def health_check() -> dict[str, str]:
@@ -26,3 +27,7 @@ def health_check() -> dict[str, str]:
         "status": "ok",
         "service": "gemini-rag-knowledge-assistant",
     }
+
+
+# Mount the static directory to serve the frontend UI
+app.mount("/", StaticFiles(directory="app/static", html=True), name="static")

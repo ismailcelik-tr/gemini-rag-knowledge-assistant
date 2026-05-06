@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any, Optional
 
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception
@@ -13,6 +14,9 @@ from app.services.vector_store import VectorStore, VectorStoreError
 
 class RAGServiceError(RuntimeError):
     pass
+
+
+logger = logging.getLogger(__name__)
 
 
 class GeminiAnswerGenerator:
@@ -31,13 +35,17 @@ class GeminiAnswerGenerator:
         if not sources:
             return "I could not find relevant context in the indexed documents."
 
-        return await asyncio.to_thread(self._generate_answer_sync, question, sources)
+        try:
+            return await asyncio.to_thread(self._generate_answer_sync, question, sources)
+        except Exception as exc:
+            logger.error(f"Gemini answer generation failed after retries: {str(exc)}")
+            raise RAGServiceError(f"Gemini answer generation failed: {str(exc)}") from exc
 
     @retry(
         stop=stop_after_attempt(3),
         wait=wait_exponential(multiplier=1, min=2, max=10),
         retry=retry_if_exception(
-            lambda e: "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e.args) or "Resource has been exhausted" in str(e)
+            lambda e: "429" in str(e) or "RESOURCE_EXHAUSTED" in str(getattr(e, 'args', [])) or "Resource has been exhausted" in str(e)
         ),
         reraise=True,
     )
@@ -45,23 +53,20 @@ class GeminiAnswerGenerator:
         client = self.client or self._build_client()
         prompt = self._build_prompt(question=question, sources=sources)
 
-        try:
-            from google.genai import types
+        from google.genai import types
 
-            response = client.models.generate_content(
-                model=self.model_name,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=(
-                        "You are a concise knowledge assistant. Answer only from the provided "
-                        "context. If the context is insufficient, say that clearly. Include source "
-                        "citations (e.g., 'according to document.pdf, page 5') when they support the answer."
-                    ),
-                    temperature=0.2,
+        response = client.models.generate_content(
+            model=self.model_name,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=(
+                    "You are a concise knowledge assistant. Answer only from the provided "
+                    "context. If the context is insufficient, say that clearly. Include source "
+                    "citations (e.g., 'according to document.pdf, page 5') when they support the answer."
                 ),
-            )
-        except Exception as exc:
-            raise RAGServiceError("Gemini answer generation failed.") from exc
+                temperature=0.2,
+            ),
+        )
 
         answer = getattr(response, "text", "").strip()
         if not answer:
